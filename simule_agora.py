@@ -97,37 +97,41 @@ def figura_jogo(r, k):
     for nm, cor, xs in series:
         xs = [x if x > 1e-6 else 0 for x in xs]
         fig.add_trace(go.Bar(name=nm, y=["Etapa 1", "Etapa 2", "Pacote"], x=xs, orientation="h", marker_color=cor,
-                             marker_line=dict(color="#0b1322", width=2),
+                             marker_line=dict(color="#0f172a", width=2),
                              text=[fmt(x) if x > 0 else "" for x in xs], textposition="inside", insidetextanchor="middle",
                              textfont=dict(color="#04101c", size=13), hovertemplate="%{y}: %{x:.1f} h<extra>" + nm + "</extra>"))
     fig.update_layout(barmode="stack", height=200, margin=dict(l=70, r=10, t=34, b=10), paper_bgcolor="rgba(0,0,0,0)",
-                      plot_bgcolor="#0b1322", font=dict(color="#e6edf7"), showlegend=(k == 0),
-                      legend=dict(orientation="h", y=1.35, x=0), title=dict(text=f"Jogo {nome} · {fmt(r['d'][k])} h", x=0, font=dict(size=14)),
-                      xaxis=dict(range=[0, r["d"][k] * 1.02], gridcolor="#23314f"), yaxis=dict(autorange="reversed"))
+                      plot_bgcolor="#0f172a", font=dict(color="#e6edf7"), showlegend=(k == 0),
+                      legend=dict(orientation="h", x=1, xanchor="right", y=1.22, traceorder="normal"), title=dict(text=f"Jogo {nome} · {fmt(r['d'][k])} h", x=0, font=dict(size=14)),
+                      xaxis=dict(range=[0, r["d"][k] * 1.02], gridcolor="#334155"), yaxis=dict(autorange="reversed"))
     return fig
 
 
 # ------------------------------------------------------------------ app
 CSS = """
-body{margin:0;background:#0b0f1a radial-gradient(900px 400px at 15% -10%,#14305a55,transparent),radial-gradient(700px 400px at 100% 0,#5a145a40,transparent);color:#e6edf7;font:15px/1.5 "Segoe UI",system-ui,sans-serif;min-height:100vh}
+html{background:#0f172a;color-scheme:dark}
+label{color:#e6edf7}
+#pacote,#pacote *{color:#e6edf7!important}
+input[type=checkbox]{accent-color:#22d3ee}
+body{margin:0;background:radial-gradient(900px 400px at 15% -10%,#1e3a5f55,transparent),radial-gradient(700px 400px at 100% 0,#5a145a40,transparent),#0f172a;color:#e6edf7;font:15px/1.5 "Segoe UI",system-ui,sans-serif;min-height:100vh}
 .wrap{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
 h1,.num,h2{font-family:Orbitron,"Segoe UI",system-ui,sans-serif}
 h1{margin:0;font-size:26px;letter-spacing:.08em;color:#22d3ee;text-shadow:0 0 14px #22d3ee88}.sub{color:#a9b8d4;margin:2px 0 14px}
 h2{font-size:13px;letter-spacing:.12em;color:#f472b6;margin:0 0 12px;text-transform:uppercase}
-.panel{background:#121a2b;border:1px solid #23314f;border-radius:12px;padding:16px;margin-bottom:16px}
+.panel{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:16px;margin-bottom:16px}
 .grid{display:grid;grid-template-columns:330px 1fr;gap:16px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
 .f{display:grid;grid-template-columns:1fr 90px;gap:6px 10px;align-items:center;margin-bottom:6px}.f label{color:#a9b8d4;font-size:13px}
-input[type=number]{width:100%;box-sizing:border-box;background:#0b1322;color:#e6edf7;border:1px solid #23314f;border-radius:6px;padding:6px 8px;font:inherit}
+input[type=number]{width:100%;box-sizing:border-box;background:#0f172a;color:#e6edf7;border:1px solid #334155;border-radius:6px;padding:6px 8px;font:inherit}
 input:focus{outline:1px solid #22d3ee}
-.btn,.nav button{background:transparent;color:#e6edf7;border:1px solid #23314f;border-radius:8px;padding:9px 16px;font:600 14px "Segoe UI",sans-serif;cursor:pointer}
+.btn,.nav button{background:transparent;color:#e6edf7;border:1px solid #334155;border-radius:8px;padding:9px 16px;font:600 14px "Segoe UI",sans-serif;cursor:pointer}
 .nav{display:flex;gap:8px;margin-bottom:16px}.nav .on,.btn{border-color:#22d3ee;color:#22d3ee;box-shadow:0 0 10px #22d3ee33}
 .btn:hover,.nav button:hover{background:#22d3ee14}
 .pg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:820px){.pg{grid-template-columns:1fr}}
 .pg h4{margin:0 0 6px;font:600 12px "Segoe UI",sans-serif;letter-spacing:.08em;text-transform:uppercase}.pg h4 small{display:block;color:#a9b8d4;text-transform:none;letter-spacing:0;font-weight:400}
-.pb{display:block;width:100%;text-align:left;margin-bottom:6px;background:#0e1627;color:#e6edf7;border:1px solid #23314f;border-radius:8px;padding:8px 10px;font:600 13px "Segoe UI",sans-serif;cursor:pointer}
+.pb{display:block;width:100%;text-align:left;margin-bottom:6px;background:#162033;color:#e6edf7;border:1px solid #334155;border-radius:8px;padding:8px 10px;font:600 13px "Segoe UI",sans-serif;cursor:pointer}
 .pb:hover{border-color:#22d3ee}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
-.card{background:#0e1627;border:1px solid #23314f;border-radius:10px;padding:10px 12px}.card small{color:#a9b8d4;display:block;font-size:12px}
+.card{background:#162033;border:1px solid #334155;border-radius:10px;padding:10px 12px}.card small{color:#a9b8d4;display:block;font-size:12px}
 .card .num{font-size:22px}.card em{font-style:normal;color:#a9b8d4;font-size:12px}
 .note{color:#a9b8d4;font-size:13px;margin:10px 0 0}.ctl{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:14px}.ctl label{display:block;color:#a9b8d4;font-size:12px}
 """
@@ -216,8 +220,8 @@ def rodar(_n, sz, nn):
     fig = go.Figure(go.Bar(x=[e["g0"].mean(), e["g2"].mean()], y=["R0 (antiga)", "R2 (etapa + pacote)"], orientation="h",
                            marker_color=[COR["r0"], COR["r2"]], text=[f"{e['g0'].mean():.2f}%", f"{e['g2'].mean():.2f}%"], textposition="outside"))
     fig.update_layout(title=dict(text=f"Gap médio sobre o ótimo · {n} cenários {K}×{S}", x=0, font=dict(size=14)), height=220,
-                      margin=dict(l=130, r=40, t=40, b=30), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#0b1322", font=dict(color="#e6edf7"),
-                      xaxis=dict(gridcolor="#23314f", ticksuffix="%", range=[0, max(e["g0"].mean(), e["g2"].mean(), 1) * 1.25]), yaxis=dict(autorange="reversed"))
+                      margin=dict(l=130, r=40, t=40, b=30), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="#0f172a", font=dict(color="#e6edf7"),
+                      xaxis=dict(gridcolor="#334155", ticksuffix="%", range=[0, max(e["g0"].mean(), e["g2"].mean(), 1) * 1.25]), yaxis=dict(autorange="reversed"))
     return cards, fig
 
 
