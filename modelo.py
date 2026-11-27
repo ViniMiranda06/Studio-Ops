@@ -120,7 +120,38 @@ def regra_etapa_com_pacote(d, u, c_int, c_fr, p):
     return float(custo)
 
 
+def regra_realocacao(d, u, c_int, c_fr, p, rodadas=20):
+    """R3: R2 com realocação. Decide as horas m enviadas ao pacote e, a cada rodada, recalcula a
+    alocação da equipe interna sobre as horas restantes (d - m), acrescentando horas ao pacote
+    enquanto houver ganho (no máximo `rodadas`). Assim, a equipe liberada pelo pacote passa a ser
+    usada pelos outros jogos, o que a R2 não faz. Continua sendo uma regra por etapa: não garante o ótimo."""
+    K, S = len(d), len(u)
+    m = np.zeros(K)
+    for _ in range(rodadas):
+        x = _interno_por_etapa(range(K), d - m, u, c_int, c_fr)
+        sobra = (d - m)[:, None] - x
+        novo = m.copy()
+        for k in range(K):
+            dk = d[k] - m[k]
+            melhor, mk = 0.0, 0.0
+            for h in {0.0, dk, *sobra[k]}:
+                ganho = sum(c_fr[k][s] * min(sobra[k][s], h) + c_int[s] * max(0.0, h - sobra[k][s])
+                            for s in range(S)) - p[k] * h
+                if ganho > melhor + 1e-12:
+                    melhor, mk = ganho, h
+            novo[k] = m[k] + mk
+        if np.allclose(novo, m):
+            break
+        m = novo
+    dr = d - m
+    x = _interno_por_etapa(range(K), dr, u, c_int, c_fr)
+    return float((x * c_int).sum() + ((dr[:, None] - x) * c_fr).sum() + (p * m).sum())
+
+
 REGRAS = {"R0 antiga": regra_antiga, "R2 etapa + pacote": regra_etapa_com_pacote}
+# R3 fica fora de REGRAS para não alterar a tabela e o gráfico do artigo (seção 5.2);
+# ela é usada no experimento complementar (simulacao_complementar.py, seção 5.3).
+REGRAS_ESTENDIDAS = {**REGRAS, "R3 com realocação": regra_realocacao}
 
 
 # ---------------------------------------------------------------- cenários aleatórios
