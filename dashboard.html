@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>STUDIO OPS — Fluxo Multi-Commodity</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&display=swap">
+<style>
+:root{--bg:#0b0f1a;--panel:#121a2b;--line:#23314f;--ink:#e6edf7;--sub:#a9b8d4;--cy:#22d3ee;--mg:#f472b6;--gr:#4ade80;--or:#fbbf24;--vi:#a78bfa;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg) radial-gradient(900px 400px at 15% -10%,#14305a55,transparent),radial-gradient(700px 400px at 100% 0,#5a145a40,transparent);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+h1,h2,.num{font-family:Orbitron,"Segoe UI",system-ui,sans-serif}
+h1{margin:0;font-size:26px;letter-spacing:.08em;color:var(--cy);text-shadow:0 0 14px #00e5ff88}
+.sub{color:var(--sub);margin:2px 0 14px}
+nav{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+nav button,.btn{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 16px;font:600 14px "Segoe UI",sans-serif;cursor:pointer}
+nav button.on,.btn{border-color:var(--cy);color:var(--cy);box-shadow:0 0 10px #00e5ff33}
+.btn:hover,nav button:hover{background:#00e5ff14}
+.grid{display:grid;grid-template-columns:330px 1fr;gap:16px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+h2{font-size:13px;letter-spacing:.12em;color:var(--mg);margin:0 0 12px;text-transform:uppercase}
+.f{display:grid;grid-template-columns:1fr 84px;gap:6px 10px;align-items:center;margin-bottom:6px}
+.f label{color:var(--sub);font-size:13px}
+input[type=number],select{width:100%;background:#0b1322;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit}
+input:focus,select:focus{outline:1px solid var(--cy)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.card{background:#0e1627;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.card small{color:var(--sub);display:block;font-size:12px}.card .num{font-size:22px;color:#fff}
+.card.g .num{color:var(--gr)}.card.m .num{color:var(--mg)}.card.o .num{color:var(--vi)}.card.c .num{color:var(--cy)}
+.card em{font-style:normal;color:var(--sub);font-size:12px}
+.game{margin-bottom:14px}.game h3{margin:0 0 6px;font-size:14px;color:var(--ink)}
+.row{display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:center;margin-bottom:5px;font-size:12px;color:var(--sub)}
+.bar{display:flex;height:22px;background:#0b1322;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.bar i+i{border-left:2px solid #0b1322}.bar i{display:block;height:100%;font-style:normal;font-size:12px;color:#04101c;text-align:center;line-height:22px;overflow:hidden;white-space:nowrap;font-weight:700}
+.i{background:var(--cy)}.fr{background:var(--or)}.pa{background:var(--gr)}.r0{background:var(--vi)}.r2{background:var(--mg)}
+.leg{display:flex;gap:14px;font-size:13px;color:var(--ink);margin:4px 0 10px;flex-wrap:wrap}.leg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.note{color:var(--sub);font-size:13px;margin:10px 0 0}
+.hb{margin:8px 0}.hb div{display:grid;grid-template-columns:140px 1fr 70px;gap:8px;align-items:center;font-size:13px;margin-bottom:6px}
+.hb .bar{height:18px}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:14px}.ctl>div{width:150px}.ctl label{display:block;color:var(--sub);font-size:12px}
+.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:820px){.pg{grid-template-columns:1fr}}
+.pg h4{margin:0 0 6px;font:600 12px "Segoe UI",sans-serif;letter-spacing:.08em;color:var(--ink);text-transform:uppercase}.pg h4 small{display:block;color:var(--sub);text-transform:none;letter-spacing:0;font-weight:400}
+.pb{display:block;width:100%;text-align:left;margin-bottom:6px;background:#0e1627;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:600 13px "Segoe UI",sans-serif;cursor:pointer}
+.pb:hover{border-color:var(--cy)}.pb.on{border-color:var(--cy);background:#0b2a3a;box-shadow:0 0 10px #22d3ee40}#pre{margin-bottom:16px}
+</style>
+</head>
+<body><div class="wrap">
+<h1>STUDIO OPS</h1>
+<p class="sub">Alocação de equipe interna, freelancers e pacote externo · fluxo multi-commodity</p>
+<nav><button id="t1" class="on">Simulador</button><button id="t2">Experimento</button></nav>
+
+<div class="panel" id="pre"><h2>Cenários prontos</h2><div class="pg" id="pg"></div><p class="note" id="pnote">Cenários ilustrativos (premissas do grupo), em escalas de horas crescentes. Escolha um para carregar os parâmetros.</p></div>
+<section id="sim" class="grid">
+  <div class="panel"><h2>Parâmetros</h2><div id="inp"></div>
+    <label class="f" style="grid-template-columns:auto 1fr;margin-top:8px"><input type="checkbox" id="pon" checked><span>Pacote externo disponível</span></label>
+    <button class="btn" id="rst" style="margin-top:8px">Restaurar instância base</button>
+    <p class="note">Custos em u.m. por hora (1 u.m. = R$ 20). O pacote cobre as duas etapas e não usa a equipe interna.</p></div>
+  <div class="panel"><h2>Resultado ótimo</h2><div class="cards" id="cards"></div>
+    <div class="leg"><span><b class="i"></b>Equipe interna</span><span><b class="fr"></b>Freelancer</span><span><b class="pa"></b>Pacote externo</span></div>
+    <div id="flows"></div>
+    <p class="note" id="msg"></p></div>
+</section>
+
+<section id="exp" hidden>
+  <div class="panel"><h2>Experimento: solução exata × regras simples</h2>
+    <div class="ctl"><div><label>Tamanho (jogos × etapas)</label><select id="sz"><option value="2,2">2 × 2</option><option value="5,3">5 × 3</option><option value="10,5">10 × 5</option></select></div>
+    <div><label>Cenários</label><input type="number" id="nn" value="200" min="10" max="1000"></div><button class="btn" id="run">▶ Rodar</button><span id="prog" class="note"></span></div>
+    <div class="cards" id="ecards"></div><div class="hb" id="ebars"></div>
+    <p class="note">R0 ignora o pacote e dá a equipe interna a quem tem o freelancer mais caro, etapa por etapa. R2 também decide quantas horas mandar ao pacote, mas sem realocar a equipe liberada. O gap mede quanto cada regra custa a mais que o ótimo. Sorteio com semente 2026 (gerador do navegador: valores próximos aos do artigo, não idênticos).</p></div>
+</section>
+</div>
+<script>
+// ---- simplex denso (duas fases, regra de Bland): min c.x  s.t. Aeq x=beq, Aub x<=bub, x>=0
+function simplex(c, Aeq, beq, Aub, bub) {
+  const n = c.length, m1 = Aeq.length, m2 = Aub.length, N = n + m2 + m1, E = 1e-9;
+  const T = [], basis = [];
+  for (let i = 0; i < m1; i++) {
+    const s = beq[i] < 0 ? -1 : 1, r = new Array(N + 1).fill(0);
+    for (let j = 0; j < n; j++) r[j] = s * Aeq[i][j];
+    r[n + m2 + i] = 1; r[N] = s * beq[i]; T.push(r); basis.push(n + m2 + i);
+  }
+  for (let i = 0; i < m2; i++) {
+    const r = new Array(N + 1).fill(0);
+    for (let j = 0; j < n; j++) r[j] = Aub[i][j];
+    r[n + i] = 1; r[N] = bub[i]; T.push(r); basis.push(n + i);
+  }
+  const pivot = (r, k) => {
+    const p = T[r][k]; for (let j = 0; j <= N; j++) T[r][j] /= p;
+    for (let i = 0; i < T.length; i++) if (i !== r && Math.abs(T[i][k]) > 0) {
+      const f = T[i][k]; for (let j = 0; j <= N; j++) T[i][j] -= f * T[r][j];
+    }
+    basis[r] = k;
+  };
+  const run = (cost, lim) => {                      // cost: vetor de custos sobre as colunas
+    for (let it = 0; it < 20000; it++) {
+      let k = -1;
+      for (let j = 0; j < lim; j++) {
+        let z = cost[j]; for (let i = 0; i < T.length; i++) z -= cost[basis[i]] * T[i][j];
+        if (z < -E) { k = j; break; }
+      }
+      if (k < 0) return true;
+      let r = -1, best = Infinity;
+      for (let i = 0; i < T.length; i++) if (T[i][k] > E) {
+        const q = T[i][N] / T[i][k];
+        if (q < best - E || (Math.abs(q - best) <= E && basis[i] < basis[r])) { best = q; r = i; }
+      }
+      if (r < 0) return false;
+      pivot(r, k);
+    }
+    return false;
+  };
+  const c1 = new Array(N).fill(0); for (let i = 0; i < m1; i++) c1[n + m2 + i] = 1;
+  run(c1, N);
+  for (let i = T.length - 1; i >= 0; i--) if (basis[i] >= n + m2) {   // artificial na base
+    let k = -1; for (let j = 0; j < n + m2; j++) if (Math.abs(T[i][j]) > 1e-7) { k = j; break; }
+    if (k >= 0) pivot(i, k); else { T.splice(i, 1); basis.splice(i, 1); }
+  }
+  const c2 = new Array(N).fill(0); for (let j = 0; j < n; j++) c2[j] = c[j];
+  run(c2, n + m2);
+  const x = new Array(n).fill(0); for (let i = 0; i < T.length; i++) if (basis[i] < n) x[basis[i]] = T[i][N];
+  return { x, z: x.reduce((a, v, j) => a + v * c[j], 0) };
+}
+// ---- modelo: K projetos, S etapas, pacote externo (mesma formulação do modelo.py)
+function resolver(d, u, ci, cf, p) {
+  const K = d.length, S = u.length, B = 2 * S + 2, n = K * B;
+  const II = (k, s) => k * B + s, FR = (k, s) => k * B + S + s, EN = k => k * B + 2 * S, PA = k => k * B + 2 * S + 1;
+  const c = new Array(n).fill(0), Aeq = [], beq = [], Aub = [], bub = [];
+  for (let k = 0; k < K; k++) {
+    for (let s = 0; s < S; s++) { c[II(k, s)] = ci[s]; c[FR(k, s)] = cf[k][s]; }
+    c[PA(k)] = p[k];
+    for (let i = 0; i <= S; i++) {
+      const r = new Array(n).fill(0);
+      if (i < S) { r[II(k, i)] += 1; r[FR(k, i)] += 1; } else r[EN(k)] += 1;
+      if (i === 0) r[PA(k)] += 1;
+      if (i >= 1) { r[II(k, i - 1)] -= 1; r[FR(k, i - 1)] -= 1; }
+      Aeq.push(r); beq.push(i === 0 ? d[k] : 0);
+    }
+    const r = new Array(n).fill(0); r[EN(k)] = -1; r[PA(k)] = -1; Aeq.push(r); beq.push(-d[k]);
+  }
+  for (let s = 0; s < S; s++) { const r = new Array(n).fill(0); for (let k = 0; k < K; k++) r[II(k, s)] = 1; Aub.push(r); bub.push(u[s]); }
+  const { x, z } = simplex(c, Aeq, beq, Aub, bub);
+  return { z, fluxo: d.map((_, k) => ({ int: [...Array(S)].map((_, s) => x[II(k, s)]), fr: [...Array(S)].map((_, s) => x[FR(k, s)]), pac: x[PA(k)] })) };
+}
+function internoEtapa(jogos, d, u, ci, cf) {
+  const K = d.length, S = u.length, x = d.map(() => new Array(S).fill(0));
+  for (let s = 0; s < S; s++) {
+    let resto = u[s];
+    [...jogos].sort((a, b) => (cf[b][s] - ci[s]) - (cf[a][s] - ci[s])).forEach(k => { x[k][s] = Math.min(resto, d[k]); resto -= x[k][s]; });
+  }
+  return x;
+}
+function regraR0(d, u, ci, cf) {
+  const x = internoEtapa(d.map((_, k) => k), d, u, ci, cf); let z = 0;
+  d.forEach((_, k) => u.forEach((_, s) => { z += x[k][s] * ci[s] + (d[k] - x[k][s]) * cf[k][s]; }));
+  return z;
+}
+function regraR2(d, u, ci, cf, p) {
+  const x = internoEtapa(d.map((_, k) => k), d, u, ci, cf), S = u.length; let z = regraR0(d, u, ci, cf);
+  d.forEach((_, k) => {
+    const sob = x[k].map((v, s) => d[k] - v); let melhor = 0;
+    new Set([0, d[k], ...sob]).forEach(m => {
+      let g = -p[k] * m; for (let s = 0; s < S; s++) g += cf[k][s] * Math.min(sob[s], m) + ci[s] * Math.max(0, m - sob[s]);
+      melhor = Math.max(melhor, g);
+    });
+    z -= melhor;
+  });
+  return z;
+}
+function precoSombra(d, u, ci, cf, p) {          // variação do custo ótimo por hora interna extra, por etapa
+  const z0 = resolver(d, u, ci, cf, p).z;
+  return u.map((_, s) => { const v = [...u]; v[s] += 1; return resolver(d, v, ci, cf, p).z - z0; });
+}
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function cenario(R, K, S) {
+  const U = (a, b) => a + (b - a) * R(), I = (a, b) => Math.floor(U(a, b + 1));
+  const d = [...Array(K)].map(() => I(5, 30)), tot = d.reduce((a, b) => a + b, 0);
+  const u = [...Array(S)].map(() => Math.ceil(U(.3, .7) * tot)), ci = [...Array(S)].map(() => I(1, 4));
+  const cf = d.map(() => ci.map(c => c * U(1.5, 3.5))), p = cf.map(r => r.reduce((a, b) => a + b, 0) * U(.6, 1.1));
+  return { d, u, ci, cf, p };
+}
+
+
+const $ = s => document.querySelector(s), fmt = v => (Math.round(v * 10) / 10).toString();
+const F = [["dA","Demanda Jogo A (h)",20],["dB","Demanda Jogo B (h)",15],["u1","Equipe interna, etapa 1 (h)",25],["u2","Equipe interna, etapa 2 (h)",20],["ci1","Custo interno, etapa 1",2],["ci2","Custo interno, etapa 2",3],["fA1","Freelancer A, etapa 1",5],["fA2","Freelancer A, etapa 2",6],["fB1","Freelancer B, etapa 1",7],["fB2","Freelancer B, etapa 2",8],["pA","Pacote externo, Jogo A",9],["pB","Pacote externo, Jogo B",13]];
+$("#inp").innerHTML = F.map(([id, l, v]) => `<div class="f"><label for="${id}">${l}</label><input type="number" id="${id}" value="${v}" min="0" step="1"></div>`).join("");
+const g = id => Math.max(0, parseFloat($("#" + id).value) || 0);
+function calc() {
+  const d = [g("dA"), g("dB")], u = [g("u1"), g("u2")], ci = [g("ci1"), g("ci2")], cf = [[g("fA1"), g("fA2")], [g("fB1"), g("fB2")]];
+  const on = $("#pon").checked, p = on ? [g("pA"), g("pB")] : [1e6, 1e6];
+  if (d.some(x => x <= 0)) { $("#msg").textContent = "Informe demandas maiores que zero."; return; }
+  const o = resolver(d, u, ci, cf, p), sp = resolver(d, u, ci, cf, [1e6, 1e6]).z;
+  const r0 = regraR0(d, u, ci, cf), r2 = regraR2(d, u, ci, cf, p), ps = precoSombra(d, u, ci, cf, p);
+  const gap = z => (100 * (z - o.z) / o.z).toFixed(1) + "% acima";
+  const card = (cl, t, v, e) => `<div class="card ${cl}"><small>${t}</small><span class="num">${v}</span><br><em>${e}</em></div>`;
+  $("#cards").innerHTML = card("", "Custo ótimo Z", fmt(o.z), "≈ R$ " + Math.round(o.z * 20).toLocaleString("pt-BR")) +
+    card("g", "Economia do pacote", on ? fmt(sp - o.z) : "—", "sem pacote: " + fmt(sp)) +
+    card("o", "Regra R0", fmt(r0), gap(r0)) + card("m", "Regra R2", fmt(r2), gap(r2)) +
+    card("c", "Preço-sombra, etapa 1", fmt(-ps[0]), "u.m. por hora interna extra") + card("c", "Preço-sombra, etapa 2", fmt(-ps[1]), "u.m. por hora interna extra");
+  $("#flows").innerHTML = o.fluxo.map((f, k) => {
+    const seg = (v, c) => v > 1e-6 ? `<i class="${c}" style="width:${100 * v / d[k]}%">${v / d[k] > .07 ? fmt(v) : ""}</i>` : "";
+    const row = (t, a) => `<div class="row"><span>${t}</span><div class="bar">${a}</div></div>`;
+    return `<div class="game"><h3>Jogo ${"AB"[k]} · ${fmt(d[k])} h</h3>` + [0, 1].map(s => row("Etapa " + (s + 1), seg(f.int[s], "i") + seg(f.fr[s], "fr"))).join("") + row("Pacote", seg(f.pac, "pa")) + `</div>`;
+  }).join("");
+  const stRef = o.fluxo.some(f => f.pac > 1e-6);
+  $("#msg").textContent = !on ? "Sem pacote, as etapas são independentes e a regra R0 já é exata." : stRef ? "O ótimo manda horas ao pacote, o que acopla as duas etapas: nenhuma regra por etapa garante o ótimo." : "Com estes preços o pacote não compensa para nenhum jogo.";
+}
+document.querySelectorAll("#inp input,#pon").forEach(e => e.addEventListener("input", calc));
+
+const PRE = [
+ ["Indie · escopo menor", "≈ 40–90 h por etapa", [
+  ["Puzzle 2D + Plataforma", [80,60,100,80,2,3,5,6,6,7,9,11], "Pacote compensa só para o Jogo A (40 h). R2 acerta o ótimo; R0 perde 8,7%."],
+  ["Jam estendida", [40,40,70,50,2,3,5,6,5,6,12,12], "Pacote caro demais: não é usado e a regra antiga já é ótima."],
+  ["Visual novel + Roguelite", [90,50,100,100,2,3,5,7,5,8,9,9], "O pacote compensa para um dos jogos (40 h; há empate entre os dois). As duas regras perdem 14%."]]],
+ ["Indie · escopo moderado", "≈ 300–500 h por etapa", [
+  ["Metroidvania + Tower defense", [400,300,450,350,2,3,5,7,6,8,10,13], "Pacote só para o Jogo A (250 h). R2 acerta; R0 perde 9,7%."],
+  ["Survival coop + Card game", [400,300,360,300,2,3,5,7,4,5,11,6], "Equipe interna escassa: o Jogo B vai quase todo ao pacote (300 h). R2 acerta; R0 perde 22%."],
+  ["RPG tático + Corrida arcade", [460,490,490,650,2,3,6,7,5,9,9,10], "Pacote só para o Jogo A (300 h). As duas regras perdem 14%."]]],
+ ["Indie · escala AAA", "≈ 2.000–6.000 h por etapa", [
+  ["Mundo aberto + Soulslike", [2100,2100,3200,2900,3,4,9,10,6,7,17,9], "Pacote só para o Jogo B (1.300 h). R2 acerta; R0 perde 13,4%."],
+  ["Shooter online + RPG de ação", [2400,2100,2300,2300,3,4,9,10,6,10,17,11], "Equipe interna esgotada: o Jogo B quase todo no pacote (2.100 h). R2 acerta; R0 perde 26,2%."],
+  ["RPG cinematográfico + Simulador", [5700,2800,6000,5500,3,4,9,8,7,10,11,14], "Pacote só para o Jogo A (2.500 a 3.000 h; há soluções equivalentes). As duas regras perdem 14%."]]]];
+$("#pg").innerHTML = PRE.map(([t, sc, items], gi) => `<div><h4>${t}<small>${sc}</small></h4>` + items.map(([n], pi) => `<button class="pb" data-g="${gi}" data-p="${pi}">${n}</button>`).join("") + "</div>").join("");
+const clr = () => document.querySelectorAll(".pb").forEach(b => b.classList.remove("on"));
+document.querySelectorAll(".pb").forEach(b => b.onclick = () => {
+  const [n, v, note] = PRE[b.dataset.g][2][b.dataset.p]; F.forEach(([id], i) => $("#" + id).value = v[i]); $("#pon").checked = true;
+  clr(); b.classList.add("on"); $("#pnote").innerHTML = "<b>" + n + "</b> · " + note; calc();
+});
+document.querySelectorAll("#inp input,#pon").forEach(e => e.addEventListener("input", clr));
+$("#rst").onclick = () => { clr(); $("#pnote").textContent = "Instância base do artigo restaurada."; F.forEach(([id, , v]) => $("#" + id).value = v); $("#pon").checked = true; calc(); };
+function tab(n) { $("#pre").hidden = n !== 1; $("#sim").hidden = n !== 1; $("#exp").hidden = n !== 2; $("#t1").className = n === 1 ? "on" : ""; $("#t2").className = n === 2 ? "on" : ""; }
+$("#t1").onclick = () => tab(1); $("#t2").onclick = () => tab(2);
+let busy = false;
+$("#run").onclick = () => {
+  if (busy) return; busy = true;
+  const [K, S] = $("#sz").value.split(",").map(Number), N = Math.min(1000, Math.max(10, +$("#nn").value || 200)), R = rng(2026);
+  const A = { g0: [], g2: [], pac: 0, mix: 0, ok: 0 }; let i = 0;
+  (function lote() {
+    for (let j = 0; j < 10 && i < N; j++, i++) {
+      const c = cenario(R, K, S), o = resolver(c.d, c.u, c.ci, c.cf, c.p), us = o.fluxo.map(f => f.pac > 1e-6);
+      const z0 = regraR0(c.d, c.u, c.ci, c.cf), z2 = regraR2(c.d, c.u, c.ci, c.cf, c.p);
+      A.g0.push(100 * (z0 - o.z) / o.z); A.g2.push(100 * (z2 - o.z) / o.z);
+      if (us.some(Boolean)) A.pac++; if (us.some(Boolean) && !us.every(Boolean)) A.mix++; if (A.g2[A.g2.length - 1] < 1e-4) A.ok++;
+    }
+    $("#prog").textContent = i + " / " + N;
+    if (i < N) return setTimeout(lote, 0);
+    busy = false; $("#prog").textContent = "";
+    const m = a => a.reduce((x, y) => x + y, 0) / a.length, mx = a => Math.max(...a), pc = v => (100 * v / N).toFixed(1) + "%";
+    const card = (cl, t, v) => `<div class="card ${cl}"><small>${t}</small><span class="num">${v}</span></div>`;
+    $("#ecards").innerHTML = card("", "Pacote usado no ótimo", pc(A.pac)) + card("g", "Só alguns jogos usam", pc(A.mix)) + card("o", "R2 acerta o ótimo", pc(A.ok)) + card("o", "Pior caso da R0", mx(A.g0).toFixed(1) + "%") + card("m", "Pior caso da R2", mx(A.g2).toFixed(1) + "%");
+    const top = Math.max(m(A.g0), m(A.g2), 1), hb = (t, v, c) => `<div><span>${t}</span><div class="bar"><i class="${c}" style="width:${100 * v / top}%"></i></div><b>${v.toFixed(2)}%</b></div>`;
+    $("#ebars").innerHTML = "<h2>Gap médio sobre o ótimo</h2>" + hb("R0 (antiga)", m(A.g0), "r0") + hb("R2 (etapa + pacote)", m(A.g2), "r2");
+  })();
+};
+calc();
+</script></body></html>
