@@ -1,50 +1,72 @@
 """
-Experimentos complementares ao artigo (seções 5.3 e 5.4):
-  (a) faixa de preço do pacote mais ampla (80% a 150% do caminho todo por freelancer);
-  (b) regra R3: R2 repetida, realocando a equipe interna liberada pelo pacote;
-  (c) integralidade das soluções do LP nos cenários aleatórios.
-Uso: python simulacao_complementar.py   (semente 2026, 200 cenários por tamanho)
+Experimentos complementares ao artigo (Seção 5.3):
+  (a) comparação entre faixa de preço do pacote original (60% a 110%) e mais ampla
+      (80% a 150% do caminho todo por freelancer), avaliando R1, R2 e R3;
+  (b) verificação de integralidade das soluções ótimas do LP nos 1.200 cenários da Seção 5.2.
+
+Uso:  python simulacao_complementar.py   (semente 2026, 200 cenários por tamanho)
 """
 import numpy as np
-from modelo import resolver_lp, regra_antiga, regra_etapa_com_pacote, regra_realocacao as regra_r3
+from modelo import REGRAS, gerar_cenario, resolver_lp
 
-SEMENTE, N, TOL = 2026, 200, 1e-6
-TAMANHOS = [(2, 2), (5, 3), (10, 5), (20, 8)]
-
-
-def gerar(rng, K, S, faixa):
-    d = rng.integers(5, 31, K).astype(float)
-    u = np.ceil(rng.uniform(0.3, 0.7, S) * d.sum())
-    ci = rng.integers(1, 5, S).astype(float)
-    cf = ci[None, :] * rng.uniform(1.5, 3.5, (K, S))
-    p = cf.sum(axis=1) * rng.uniform(*faixa, K)
-    return d, u, ci, cf, p
+SEMENTE = 2026
+N_CENARIOS = 200
+TOL = 1e-6
+TOL_GAP_PCT = 1e-4
+TAMANHOS_FAIXA = [(2, 2), (5, 3), (10, 5), (20, 8)]
+TAMANHOS_INTEGRALIDADE = [(2, 2), (5, 3), (10, 5), (20, 8), (50, 10), (100, 10)]
 
 
-print("faixa do pacote | K S | pacote usado | gap R0 | gap R2 | gap R3 | R3 ótima | LP inteiro")
+def solucao_inteira(fluxo, tol=TOL):
+    return all(
+        abs(v - round(v)) < tol
+        for f in fluxo
+        for v in f["interno"] + f["freelancer"] + [f["pacote"]]
+    )
+
+
+print(
+    f"{'Faixa':<9} | {'K×S':<5} | {'Pacote':>7} | {'Gap R1':>6} | {'Gap R2':>6} | "
+    f"{'Gap R3':>6} | {'R3 ót.':>6} | {'nit med':>7} | {'LP int.':>7}"
+)
 for faixa in [(0.6, 1.1), (0.8, 1.5)]:
     rng = np.random.default_rng(SEMENTE)
-    for K, S in TAMANHOS:
-        g = {"R0": [], "R2": [], "R3": []}; usa = []; inteiro = []
-        for _ in range(N):
-            d, u, ci, cf, p = gerar(rng, K, S, faixa)
-            ot = resolver_lp(d, u, ci, cf, p); z = ot["custo"]
+    rot_faixa = f"{int(faixa[0] * 100)}–{int(faixa[1] * 100)}%"
+    for K, S in TAMANHOS_FAIXA:
+        g = {n[:2]: [] for n in REGRAS}
+        usa, inteiro, nits = [], [], []
+        for _ in range(N_CENARIOS):
+            d, u, ci, cf, p = gerar_cenario(rng, K, S, faixa=faixa)
+            ot = resolver_lp(d, u, ci, cf, p)
+            z = ot["custo"]
             usa.append(ot["usa_pacote"])
-            inteiro.append(all(abs(v - round(v)) < TOL for f in ot["fluxo"] for v in f["interno"] + f["freelancer"] + [f["pacote"]]))
-            for n, r in (("R0", regra_antiga), ("R2", regra_etapa_com_pacote), ("R3", regra_r3)):
-                gap = 100 * (r(d, u, ci, cf, p) - z) / z
-                assert gap > -1e-6, (n, gap)
-                g[n].append(gap)
-        print(f"{int(faixa[0]*100)}-{int(faixa[1]*100)}% | {K:>2}x{S:<2} | {100*np.mean(usa):5.1f}% | {np.mean(g['R0']):5.2f} | {np.mean(g['R2']):5.2f} | {np.mean(g['R3']):5.2f} | {100*np.mean(np.array(g['R3'])<1e-4):5.1f}% | {100*np.mean(inteiro):5.1f}%")
+            nits.append(ot["nit"])
+            inteiro.append(solucao_inteira(ot["fluxo"]))
+            for nome, regra in REGRAS.items():
+                gap = 100.0 * (regra(d, u, ci, cf, p) - z) / z
+                assert gap > -1e-6, (nome, gap)
+                g[nome[:2]].append(gap)
+        r3_ok = 100.0 * np.mean(np.array(g["R3"]) <= TOL_GAP_PCT)
+        print(
+            f"{rot_faixa:<9} | {f'{K}×{S}':<5} | {100 * np.mean(usa):>6.1f}% | "
+            f"{np.mean(g['R1']):>6.2f} | {np.mean(g['R2']):>6.2f} | {np.mean(g['R3']):>6.2f} | "
+            f"{r3_ok:>5.1f}% | {np.mean(nits):>7.1f} | {100 * np.mean(inteiro):>6.1f}%"
+        )
 
-
-# (c) integralidade do ótimo nos cenários da seção 5.2 (gerador original, 6 tamanhos)
-from modelo import gerar_cenario
+# (b) integralidade do ótimo nos 1.200 cenários da Seção 5.2 (gerador original, 6 tamanhos)
 rng = np.random.default_rng(SEMENTE)
 tot = ok = 0
-for K, S in [(2, 2), (5, 3), (10, 5), (20, 8), (50, 10), (100, 10)]:
-    for _ in range(N):
+fracionarios = []
+for K, S in TAMANHOS_INTEGRALIDADE:
+    for idx in range(N_CENARIOS):
         r = resolver_lp(*gerar_cenario(rng, K, S))
-        ok += all(abs(v - round(v)) < TOL for f in r["fluxo"] for v in f["interno"] + f["freelancer"] + [f["pacote"]])
+        if solucao_inteira(r["fluxo"]):
+            ok += 1
+        else:
+            fracionarios.append((K, S, idx))
         tot += 1
-print(f"\nSoluções inteiras no gerador original: {ok} de {tot}")
+
+print(f"\nSoluções inteiras no gerador original (Seção 5.2): {ok} de {tot}")
+if fracionarios:
+    det = ", ".join(f"{K}×{S} (cenário #{idx + 1})" for K, S, idx in fracionarios)
+    print(f"Casos com horas fracionárias: {det}")

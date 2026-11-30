@@ -131,7 +131,6 @@ try:
     ax[0].set_title("Quanto cada regra simples perde")
     ax[0].grid(axis="y", linestyle=":", alpha=0.5)
     ax[0].set_axisbelow(True)
-    ax[0].set_ylim(0, 16)  # espaço acima das barras para a legenda não cobri-las
     ax[0].legend(fontsize=8.5, frameon=True, facecolor="white")
 
     ax[1].plot(rot, [l["pct_pacote"] for l in linhas], "o-", color="#1F4E79", lw=2, label="Ótimo usa o pacote")
@@ -143,7 +142,7 @@ try:
     ax[1].set_title("Uso do pacote e acerto das regras")
     ax[1].grid(axis="y", linestyle=":", alpha=0.5)
     ax[1].set_axisbelow(True)
-    ax[1].legend(fontsize=8.5, frameon=True, facecolor="white", loc="center right")  # não cobre os pontos perto de 0%
+    ax[1].legend(fontsize=8.5, frameon=True, facecolor="white")
 
     fig.tight_layout()
     fig.savefig("grafico_comparacao.png", dpi=200, facecolor="white")

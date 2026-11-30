@@ -1,6 +1,6 @@
-# Alocação de equipe em um estúdio de jogos: fluxo multi-commodity com pacote externo
+# Alocação de Equipe Interna, Freelancers e Pacote Externo em um Estúdio de Jogos: um Problema de Fluxo Multi-Commodity
 
-Código do artigo **"Alocação de Equipe Interna e Freelancers em um Estúdio de Jogos: um Problema de Fluxo Multi-Commodity"**, desenvolvido na disciplina Tópicos de Otimização.
+Código do artigo **"Alocação de Equipe Interna, Freelancers e Pacote Externo em um Estúdio de Jogos: um Problema de Fluxo Multi-Commodity"**, desenvolvido na disciplina Tópicos de Otimização.
 
 **Autores:** Vinícius de Oliveira Miranda e Igor Dias.
 
@@ -10,24 +10,26 @@ Um estúdio toca vários jogos ao mesmo tempo. Todos passam pelas mesmas etapas 
 
 1. **Equipe interna**, em cada etapa (capacidade compartilhada entre os jogos);
 2. **Freelancer**, em cada etapa (mais caro, sem limite de capacidade);
-3. **Pacote externo**: um estúdio terceirizado faz o jogo inteiro, nas duas etapas, a um preço próprio por hora. Essa hora não usa a equipe interna em nenhuma etapa.
+3. **Pacote externo**: um estúdio terceirizado faz o jogo inteiro, em todas as etapas, a um preço próprio por hora de projeto. Essa hora não usa a equipe interna em nenhuma etapa.
 
-O objetivo é minimizar o custo total. O problema é modelado como **fluxo multi-commodity** em uma rede em camadas: cada jogo é uma commodity e a capacidade dos arcos internos é compartilhada. A formulação completa está no artigo.
+O objetivo é minimizar o custo total. O problema é modelado como **fluxo multi-commodity** em uma rede em camadas: cada jogo é uma commodity e a capacidade dos arcos internos é compartilhada. A formulação matemática completa está no artigo.
 
-Com o pacote, as etapas deixam de ser independentes: mandar horas ao pacote economiza nas duas etapas ao mesmo tempo, então a decisão de uma etapa afeta o que compensa na outra. Por isso nenhuma regra por etapa é exata.
+Com o pacote externo, as etapas deixam de ser independentes: mandar horas ao pacote economiza nas duas etapas ao mesmo tempo, então a decisão em uma etapa altera o que compensa na outra. Por isso nenhuma regra gulosa por etapa garante o ótimo.
 
 ## Arquivos
 
 | Arquivo | O que faz |
 |---|---|
-| `modelo.py` | Núcleo: programa linear (HiGHS), regras simples de comparação (R0, R2 e R3) e gerador de cenários aleatórios. |
-| `resolucao_solver.py` | Resolve a instância base (2 jogos, 2 etapas), com e sem o pacote. Mostra custo, fluxo, variáveis duais e o custo das regras simples. |
-| `simulacao_exato_vs_heuristicas.py` | Compara a solução exata com as regras simples em cenários aleatórios. Gera `resultados_simulacao.csv` e `grafico_comparacao.png`. |
-| `simulacao_complementar.py` | Experimento complementar (seção 5.3 do artigo): repete a comparação com uma faixa de preço do pacote mais ampla (80% a 150% do caminho todo por freelancer), inclui a regra R3 (com realocação) e confere a integralidade do ótimo. |
-| `figura_rede.py` | Gera as figuras da rede e do fluxo ótimo (`fig_rede_pacote.png`, `fig_solucao_pacote.png`). |
-| `simule_agora.py` | **Painel interativo em Dash** (tema escuro), que usa o `modelo.py` e o solver HiGHS de verdade: 9 cenários prontos, parâmetros editáveis, fluxo ótimo por etapa, preços-sombra e experimento aleatório (mesma semente do artigo). Rode e abra http://127.0.0.1:8050. |
-| `dashboard.html` | Painel interativo (tema escuro): abra no navegador, sem instalar nada. Traz 9 cenários prontos (indie de escopo menor, moderado e escala AAA), permite editar os parâmetros, mostra o ótimo, o fluxo por etapa, as regras simples e roda o experimento aleatório. Usa um solver simplex próprio em JavaScript, validado contra o Python (diferença máxima de 1e-12 em 30 cenários). |
+| `modelo.py` | Núcleo: programa linear nó-arco completo (solver HiGHS, incluindo contagem de iterações `nit`), regras simples (`R1`, `R2` e `R3`) e gerador de cenários aleatórios. |
+| `resolucao_solver.py` | Reproduz a Seção 5.1 do artigo: instância base (com e sem pacote), fluxo ótimo, variáveis duais, comparação com `R1`/`R2`/`R3` e tabelas de sensibilidade (capacidades internas e preço do pacote A, identificando múltiplos ótimos). |
+| `simulacao_exato_vs_heuristicas.py` | Reproduz a Seção 5.2: compara a solução exata com `R1`, `R2` e `R3` em 200 cenários aleatórios por tamanho (`2×2` até `100×10`), registrando iterações do solver (`nit`), gaps e tempos. Gera `resultados_simulacao.csv` e `grafico_comparacao.png`. |
+| `simulacao_complementar.py` | Reproduz a Seção 5.3: compara as faixas de preço do pacote (`60–110%` vs. `80–150%` do caminho todo por freelancer) para `R1`, `R2` e `R3`, e verifica a integralidade das soluções do LP nos 1.200 cenários da Seção 5.2. |
+| `figura_rede.py` | Gera as Figuras 1 e 2 do artigo (`fig_rede_pacote.png` e `fig_solucao_pacote.png`), com fundo branco. |
+| `simule_agora.py` | **Painel interativo STUDIO OPS (Dash)**, usando `modelo.py` e o solver HiGHS real: 9 cenários prontos, parâmetros editáveis, fluxo ótimo, preços-sombra, comparação com `R1`/`R2`/`R3` e aba de experimentos que reproduz exatamente os resultados do artigo (semente 2026, NumPy). Rode e abra `http://127.0.0.1:8050`. |
+| `dashboard.html` | **Painel interativo STUDIO OPS (HTML autônomo)**, que abre direto no navegador sem instalar nada. Usa um solver Simplex de duas fases próprio em JavaScript (com verificação de viabilidade e limite de iterações) e os mesmos 9 cenários prontos. Na aba Experimento, utiliza o gerador `mulberry32` no navegador (valores próximos aos do artigo, não idênticos) e está limitado a cenários de até `10×5` por usar matriz densa no navegador. |
+| `test_modelo.py` | Suíte de testes automatizados (`pytest` ou `unittest`) validando custos da instância base, duais, conservação de fluxo, capacidades, exatidão de `R1` sem pacote, `gap >= 0` e caso de borda `c_fr < c_int`. |
 | `requirements.txt` | Dependências Python. |
+| `.gitignore` | Arquivos temporários e de ambiente ignorados pelo Git. |
 
 ## Como rodar
 
@@ -42,44 +44,52 @@ python simulacao_complementar.py
 python figura_rede.py
 ```
 
-Para o painel interativo (recomendado, usa o solver real):
+Para rodar os testes automatizados:
+
+```bash
+pytest
+# ou, sem instalar pytest:
+python -m unittest test_modelo.py
+```
+
+Para abrir o painel interativo **STUDIO OPS** com o solver HiGHS real (recomendado para reproduzir exatamente a tabela do artigo):
 
 ```bash
 python simule_agora.py
 ```
 
-e abra http://127.0.0.1:8050 no navegador. Alternativamente, `dashboard.html` abre direto em qualquer navegador, sem instalar nada, com um solver próprio em JavaScript.
+Em seguida, acesse `http://127.0.0.1:8050` no navegador. Alternativamente, abra `dashboard.html` diretamente em qualquer navegador para demonstração sem dependências locais.
 
 ## Saída esperada
 
-**`resolucao_solver.py`** (instância base, 1 u.m. = R$ 20 no artigo):
+**`resolucao_solver.py`** (instância base, `1 u.m. = R$ 20` no artigo):
 
-- Sem pacote: Z = 250. Com pacote: **Z = 230**.
-- No ótimo, o Jogo B fica inteiro na equipe interna (15 h em cada etapa). O Jogo A usa 10 h internas na etapa 1, 5 h internas e 5 h de freelancer na etapa 2, e manda 10 h ao pacote.
-- Variáveis duais das capacidades internas: 1 u.m./h na etapa 1 e 3 u.m./h na etapa 2 (o solver mostra o sinal negativo por ser minimização).
-- Regras simples: R0 = 250, R2 = 230 e R3 = 230.
+- Sem pacote externo: `Z = 250,0` (1 iteração). Com pacote externo: **`Z = 230,0`** (economia de 20,0; 6 iterações no HiGHS).
+- Fluxo ótimo: o Jogo B fica inteiro na equipe interna (`15 h` em cada etapa). O Jogo A usa `10 h` internas na etapa 1, `5 h` internas e `5 h` de freelancer na etapa 2, e envia `10 h` ao pacote externo.
+- Variáveis duais das capacidades internas: `-1,00 u.m./h` na etapa 1 e `-3,00 u.m./h` na etapa 2 (sinal negativo por minimização).
+- Regras simples: `R1 = 250,0` (`+8,7%`), `R2 = 230,0` (`+0,0%`) e `R3 = 230,0` (`+0,0%`).
+- Sensibilidade às capacidades e ao preço do pacote A, destacando múltiplos ótimos em `p_A = 5` (`15 a 20 h`) e `p_A = 11` (`0 a 10 h`).
 
-**`simulacao_exato_vs_heuristicas.py`:** imprime a instância base e uma tabela com 200 cenários aleatórios por tamanho (K projetos × S etapas, de 2×2 até 100×10): variáveis e restrições do LP, percentual de cenários em que o pacote é usado, gap médio e máximo de cada regra sobre o ótimo, percentual de cenários em que a R2 acerta o ótimo e tempo do LP.
+**`simulacao_exato_vs_heuristicas.py`:** imprime as versões do ambiente, a instância base e a tabela completa de 200 cenários por tamanho (`2×2` até `100×10`), incluindo iterações médias/máximas do HiGHS (`6,1/9` em `2×2` até `1310,8/1396` em `100×10`), percentual de uso do pacote, gaps médio/máximo de `R1`, `R2` e `R3`, taxa de acerto ótimo de `R2` e `R3` e tempo médio do LP.
 
-**`simulacao_complementar.py`:** imprime, para 200 cenários por tamanho (2×2 até 20×8) e duas faixas de preço do pacote (60% a 110% e 80% a 150%), o percentual de cenários em que o pacote é usado, o gap médio de R0, R2 e R3 sobre o ótimo e o percentual em que a R3 acerta o ótimo. No fim, informa em quantos cenários do gerador original o ótimo veio com horas inteiras (1.199 de 1.200). Resultados principais: na faixa original, R0 perde 10% a 12%, R2 de 3% a 8% e R3 de 2% a 5%; na faixa ampla, o pacote é usado em 38% a 97% dos cenários e as três regras ficam a menos de 2% do ótimo em média.
+**`simulacao_complementar.py`:** compara as faixas `60–110%` e `80–150%` para tamanhos de `2×2` a `20×8` (200 cenários por tamanho) e verifica a integralidade dos 1.200 cenários da Seção 5.2 (`1.199` de `1.200` soluções inteiras; único caso fracionário: cenário `#173` de `50×10`).
 
-A semente do sorteio é fixa (2026), então os gaps se repetem com as mesmas versões das bibliotecas. Os tempos dependem da máquina.
+A semente do sorteio é fixa (`2026`), garantindo reprodutibilidade dos gaps e iterações com as mesmas versões das bibliotecas (resultados de referência gerados em Python 3.10, NumPy 1.26 e SciPy 1.12). Os tempos de execução dependem do hardware.
 
 ## Os métodos comparados
 
-- **Exato:** programa linear nó-arco completo, resolvido com HiGHS (`scipy.optimize.linprog`).
-- **R0 (regra antiga):** em cada etapa, dá a equipe interna primeiro ao jogo cujo freelancer é mais caro em relação ao custo interno. O excedente vai para freelancer. Ignora o pacote.
-- **R2 (regra por etapa com pacote):** aplica a R0 e depois decide, jogo a jogo, quantas horas mandar ao pacote pelo maior ganho. Não realoca a equipe interna liberada a outros jogos.
+- **Exato (LP):** programa linear nó-arco completo, resolvido com HiGHS (`scipy.optimize.linprog`).
+- **R1 (sem pacote):** em cada etapa, aloca a equipe interna primeiro ao projeto cujo freelancer é mais caro em relação ao custo interno (desde que `c_fr > c_int`); o excedente vai para freelancer. Ignora o pacote externo.
+- **R2 (etapa + pacote):** aplica `R1` e, depois, decide jogo a jogo quantas horas enviar ao pacote externo pelo maior ganho, sem realocar a equipe interna liberada a outros jogos.
+- **R3 (com realocação):** após decidir as horas enviadas ao pacote, recalcula a alocação interna sobre as horas restantes de cada projeto e repete a decisão do pacote enquanto houver ganho (até 20 rodadas). Assim, a equipe liberada passa a ser aproveitada pelos demais jogos, mas a regra continua sendo heurística por etapa e não garante o ótimo.
 
-- **R3 (R2 com realocação):** depois de decidir as horas enviadas ao pacote, recalcula a equipe interna sobre as horas restantes de cada jogo e repete a decisão do pacote, acrescentando horas enquanto houver ganho (até 20 rodadas). A equipe liberada passa a ser usada pelos outros jogos. Continua sendo uma regra por etapa e não garante o ótimo. Fica fora do dicionário `REGRAS` (para não alterar a tabela do artigo) e está em `REGRAS_ESTENDIDAS`.
-
-Uma terceira regra, que mandava para o pacote todo jogo cujo pacote fosse mais barato que o freelancer, foi descartada por ignorar a equipe interna: na instância base ela mandava os dois jogos ao pacote (custo 375) e não seria uma comparação justa.
+Uma regra adicional que enviava integralmente ao pacote qualquer jogo cujo pacote fosse mais barato que o freelancer foi descartada por ignorar a equipe interna (na instância base, enviava ambos os jogos ao pacote a um custo de 375 u.m.).
 
 ## Gerador de cenários
 
-Demandas entre 5 e 30 h por projeto; capacidade interna de cada etapa entre 30% e 70% da demanda total; custo interno de 1 a 4 u.m./h; custo de freelancer entre 1,5 e 3,5 vezes o interno, por projeto e etapa; preço do pacote entre 60% e 110% do custo do caminho todo por freelancer (o `simulacao_complementar.py` também usa 80% a 150%). Esses intervalos são premissas do grupo, e a faixa do preço do pacote favorece o pacote: o ganho do solver sobre as regras simples depende de quão atrativo ele é.
+Demandas inteiras entre `5` e `30 h` por projeto; capacidade interna por etapa entre `30%` e `70%` da demanda total; custo interno entre `1` e `4 u.m./h`; custo de freelancer entre `1,5×` e `3,5×` o custo interno, independente por projeto e etapa; preço do pacote entre `60%` e `110%` do custo do caminho todo por freelancer (com faixa alternativa de `80%` a `150%` na Seção 5.3 e nos painéis).
 
 ## Observações
 
-- Os custos estão em unidades monetárias por hora (u.m./h). A calibração com dados de mercado e as premissas estão na Seção 4 do artigo; o preço do pacote externo (9 e 13 u.m./h) é premissa do grupo, sem fonte.
-- Os scripts não precisam de arquivos de entrada.
+- Os custos estão em unidades monetárias por hora (`u.m./h`). A calibração com dados de mercado brasileiros e as premissas do grupo estão detalhadas na Seção 4 do artigo; o preço do pacote externo (`9` e `13 u.m./h`) é premissa do grupo, sem fonte primária.
+- Os scripts não exigem arquivos externos de entrada.

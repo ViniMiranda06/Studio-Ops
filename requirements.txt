@@ -2,4 +2,5 @@ numpy>=1.23
 scipy>=1.9
 matplotlib>=3.5
 dash>=2.14
-plotly>=7.1.0
+plotly>=5.18
+pytest>=7.0
