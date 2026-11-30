@@ -16,6 +16,8 @@ O objetivo é minimizar o custo total. O problema é modelado como **fluxo multi
 
 Com o pacote externo, as etapas deixam de ser independentes: mandar horas ao pacote economiza nas duas etapas ao mesmo tempo, então a decisão em uma etapa altera o que compensa na outra. Por isso nenhuma regra gulosa por etapa garante o ótimo.
 
+![Rede da instância base com pacote externo](fig_rede_pacote.png)
+
 ## Arquivos
 
 | Arquivo | O que faz |
@@ -25,9 +27,10 @@ Com o pacote externo, as etapas deixam de ser independentes: mandar horas ao pac
 | `simulacao_exato_vs_heuristicas.py` | Reproduz a Seção 5.2: compara a solução exata com `R1`, `R2` e `R3` em 200 cenários aleatórios por tamanho (`2×2` até `100×10`), registrando iterações do solver (`nit`), gaps e tempos. Gera `resultados_simulacao.csv` e `grafico_comparacao.png`. |
 | `simulacao_complementar.py` | Reproduz a Seção 5.3: compara as faixas de preço do pacote (`60–110%` vs. `80–150%` do caminho todo por freelancer) para `R1`, `R2` e `R3`, e verifica a integralidade das soluções do LP nos 1.200 cenários da Seção 5.2. |
 | `figura_rede.py` | Gera as Figuras 1 e 2 do artigo (`fig_rede_pacote.png` e `fig_solucao_pacote.png`), com fundo branco. |
-| `simule_agora.py` | **Painel interativo STUDIO OPS (Dash)**, usando `modelo.py` e o solver HiGHS real: 9 cenários prontos, parâmetros editáveis, fluxo ótimo, preços-sombra, comparação com `R1`/`R2`/`R3` e aba de experimentos que reproduz exatamente os resultados do artigo (semente 2026, NumPy). Rode e abra `http://127.0.0.1:8050`. |
+| `simule_agora.py` | **Painel interativo STUDIO OPS (Dash)**, usando `modelo.py` e o solver HiGHS real: 9 cenários prontos, parâmetros editáveis, fluxo ótimo, preços-sombra, comparação com `R1`/`R2`/`R3` e aba de experimentos que reproduz exatamente os resultados do artigo até `20×8` (semente 2026, NumPy). Rode e abra `http://127.0.0.1:8050`. |
 | `dashboard.html` | **Painel interativo STUDIO OPS (HTML autônomo)**, que abre direto no navegador sem instalar nada. Usa um solver Simplex de duas fases próprio em JavaScript (com verificação de viabilidade e limite de iterações) e os mesmos 9 cenários prontos. Na aba Experimento, utiliza o gerador `mulberry32` no navegador (valores próximos aos do artigo, não idênticos) e está limitado a cenários de até `10×5` por usar matriz densa no navegador. |
 | `test_modelo.py` | Suíte de testes automatizados (`pytest` ou `unittest`) validando custos da instância base, duais, conservação de fluxo, capacidades, exatidão de `R1` sem pacote, `gap >= 0` e caso de borda `c_fr < c_int`. |
+| `resultados_simulacao.csv` e `*.png` | Saídas pré-geradas pelos scripts (`fig_rede_pacote.png`, `fig_solucao_pacote.png`, `grafico_comparacao.png` e tabela da Seção 5.2). |
 | `requirements.txt` | Dependências Python. |
 | `.gitignore` | Arquivos temporários e de ambiente ignorados pelo Git. |
 
@@ -36,6 +39,8 @@ Com o pacote externo, as etapas deixam de ser independentes: mandar horas ao pac
 Requer Python 3.9 ou superior.
 
 ```bash
+git clone [https://github.com/ViniMiranda06/Studio-Ops.git](https://github.com/ViniMiranda06/Studio-Ops.git)
+cd Studio-Ops
 pip install -r requirements.txt
 
 python resolucao_solver.py
@@ -52,7 +57,7 @@ pytest
 python -m unittest test_modelo.py
 ```
 
-Para abrir o painel interativo **STUDIO OPS** com o solver HiGHS real (recomendado para reproduzir exatamente a tabela do artigo):
+Para abrir o painel interativo **STUDIO OPS** com o solver HiGHS real (recomendado para reproduzir exatamente os cenários do artigo):
 
 ```bash
 python simule_agora.py
@@ -70,7 +75,9 @@ Em seguida, acesse `http://127.0.0.1:8050` no navegador. Alternativamente, abra 
 - Regras simples: `R1 = 250,0` (`+8,7%`), `R2 = 230,0` (`+0,0%`) e `R3 = 230,0` (`+0,0%`).
 - Sensibilidade às capacidades e ao preço do pacote A, destacando múltiplos ótimos em `p_A = 5` (`15 a 20 h`) e `p_A = 11` (`0 a 10 h`).
 
-**`simulacao_exato_vs_heuristicas.py`:** imprime as versões do ambiente, a instância base e a tabela completa de 200 cenários por tamanho (`2×2` até `100×10`), incluindo iterações médias/máximas do HiGHS (`6,1/9` em `2×2` até `1310,8/1396` em `100×10`), percentual de uso do pacote, gaps médio/máximo de `R1`, `R2` e `R3`, taxa de acerto ótimo de `R2` e `R3` e tempo médio do LP.
+**`simulacao_exato_vs_heuristicas.py`:** imprime as versões do ambiente, a instância base e a tabela completa de 200 cenários por tamanho (`2×2` até `100×10`), incluindo iterações médias/máximas do HiGHS (`6,1/9` em `2×2` até `1.310,8/1.396` em `100×10`), percentual de uso do pacote, gaps médio/máximo de `R1`, `R2` e `R3`, taxa de acerto ótimo de `R2` e `R3` e tempo médio do LP.
+
+![Comparação entre solução exata e regras simples](grafico_comparacao.png)
 
 **`simulacao_complementar.py`:** compara as faixas `60–110%` e `80–150%` para tamanhos de `2×2` a `20×8` (200 cenários por tamanho) e verifica a integralidade dos 1.200 cenários da Seção 5.2 (`1.199` de `1.200` soluções inteiras; único caso fracionário: cenário `#173` de `50×10`).
 
